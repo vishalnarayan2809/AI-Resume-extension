@@ -1,186 +1,34 @@
-## AI Presume — Groq‑powered Resume Builder (Chrome MV3 Extension)
-## Screenshots
+# AI Presume 1.1.0
 
-Below are screenshots of the extension in action:
+A Chromium Manifest V3 extension that drafts a résumé using the applicant’s own evidence and the target job. Groq selects and phrases relevant facts. The extension renders plain structured data into its own local template; it never runs model-generated HTML.
 
+## Build and load
 
-<img width="649" height="768" alt="New tab - Google Chrome 8_14_2025 10_25_35 PM" src="https://github.com/user-attachments/assets/dcb1e139-1bfd-4e19-95b2-9dfc2d1fb30a" />
-<img width="1920" height="1020" alt="New tab - Google Chrome 8_14_2025 10_25_51 PM" src="https://github.com/user-attachments/assets/9b1aca80-bd80-4417-b4e5-5b3886f095ec" />
+Use Node 20.19+ or 22.12+, then:
 
+```sh
+npm ci
+npm test
+npm run lint
+npm run build
+```
 
+In Chrome or Chromium, open `chrome://extensions`, enable Developer mode, and load the unpacked `dist/` directory. If you downloaded the unpacked release ZIP, extract it first and select the directory containing `manifest.json`.
 
-**Important Firefox Limitations:**
-- Chrome MV3 service workers have limited Firefox support
-- The extension may not work reliably in Firefox due to:
-  - Different background script handling
-  - Partial MV3 API compatibility
-  - Storage API differences
-- For best results, use Chrome/Chromium browsers
+## Generate a draft
 
-Firefox / Safari
-- This project primarily targets Chrome Manifest V3. While Firefox has some MV3 support, full compatibility is not guaranteed due to service worker and API differences.ume is a privacy‑friendly, on‑device Chrome extension that tailors your resume to any job post using Groq’s Llama 3 model. It generates a one‑page, ATS‑optimized resume in your existing template and exports a selectable, clickable PDF.
+1. In **Open Options**, enter your Groq API key and paste or import your current résumé. PDF, DOCX, and TXT are parsed locally. Check the imported text and save.
+2. On an employer job listing, click the extension, then **Read job tab**. Edit what it captured, or paste the job title, employer, requirements and responsibilities yourself. LinkedIn uses manual paste, not automatic capture. A blank capture never falls back to the whole page.
+3. Click **Generate tailored résumé**. Review matches, gaps, and the original evidence for each suggested bullet. You can restore the original wording or edit a bullet before exporting. **Export PDF** uses a one-column, Times-style A4 layout based on the reference; live text and supported links are retained. **Export LaTeX** downloads editable source. PDF export fits one A4 page without dropping below 11 pt body type. If needed it leaves out lower-ranked extra bullets while retaining the full draft in Review; exceptionally long drafts must be shortened before exporting. Exports use the company field and the local date in the filename. The same one-page fitting is used when preparing editable LaTeX.
 
-### Highlights
-- Groq‑only AI (no server) with retry/backoff for transient errors
-- Keeps your HTML template and layout intact; rewrites only text
-- One A4 page with strict text length control
-- Export to PDF with selectable text and clickable links
-- Works on Chromium browsers (Chrome, Edge, Brave, Opera, Vivaldi)
+Try **sample data** to run a dummy candidate and job without sending your saved résumé. It still uses your configured Groq key.
 
----
+## Model and data
 
-## Prerequisites
-- Node.js 18+ and npm
-- A Chromium‑based browser (Chrome recommended)
-- A Groq API key
+Default: `openai/gpt-oss-120b` via Groq Chat Completions with strict JSON schema. The prompt treats the listing as prioritization context, never as evidence of applicant qualifications. The model refers to numbered excerpts from the résumé. If its draft cannot be verified, the extension labels the fallback and uses the applicant’s original wording ranked by the job’s matching terms. Structured output guarantees shape, not factual correctness; the generated résumé is a draft that requires your review.
 
----
+The key and setup text are stored in Chrome’s extension storage. Page capture is user-triggered and local unless you click **Generate tailored résumé**. That action sends the API key in the authorization header, the displayed job text, and the profile/résumé text after removing URLs, recognized email addresses, and recognized phone numbers. The remaining text may still contain personal information. Contact and project link destinations are restored locally after generation. An imported PDF with selectable text and link annotations can supply those destinations. For older saved text that contains only a label, re-import your PDF or add the actual URL under **Options → Contact and project links**. There is no AI Presume server, analytics, automatic form fill or job submission. Use dummy data when testing. No credential is included in the project.
 
-## Get a Groq API Key
-1. Create an account at: https://console.groq.com/
-2. Go to “API Keys” and click “Create API Key”.
-3. Copy the key (it starts with gsk_…). Keep it safe.
+## Verification
 
-Notes
-- This project uses model: `llama3-70b-8192` via the Chat Completions API.
-- Your key is stored locally in the browser using `chrome.storage.local` and never sent to any third‑party server by this extension.
-
----
-
-## Install & Build
-1. Install dependencies
-	 - `npm install`
-2. Build the extension
-	 - `npm run build`
-	 - This runs icon generation, builds with Vite, and prepares the unpacked extension in `dist/`.
-
-Optional (development)
-- `npm run dev` starts a Vite dev server for the React pages only. To test the extension, use `npm run build` and reload the extension in your browser after changes.
-
----
-
-## Load the Unpacked Extension
-
-After building, you’ll load `dist/` in your browser. Steps vary by browser:
-
-Chrome (recommended)
-1. Visit `chrome://extensions`
-2. Enable “Developer mode” (top right)
-3. Click “Load unpacked” and select the `dist/` folder
-4. Pin the extension (optional) via the puzzle icon
-
-Microsoft Edge
-1. Visit `edge://extensions`
-2. Toggle “Developer mode”
-3. Click “Load unpacked” and select `dist/`
-
-Brave
-1. Visit `brave://extensions`
-2. Enable “Developer mode”
-3. Click “Load unpacked” and select `dist/`
-
-Opera
-1. Visit `opera://extensions`
-2. Enable “Developer Mode”
-3. Click “Load unpacked” and select `dist/`
-
-Vivaldi
-1. Visit `vivaldi://extensions`
-2. Enable “Developer Mode”
-3. Click “Load unpacked” and select `dist/`
-
-Firefox / Safari
-- This project targets Chrome Manifest V3 with a service worker. Firefox and Safari have different/limited MV3 support; loading as‑is is not supported.
-
----
-
-## First‑Run Setup (Options)
-1. Open the extension’s Options page:
-	 - Chrome: `chrome://extensions` → AI Presume → Details → “Extension options”
-	 - Or right‑click the extension icon → Options
-2. Paste your Groq API key (gsk_…)
-3. Save
-
-Data entry
-- Profile: Your summary, contact, and core info
-- Previous Resume: Paste text or import PDF/DOCX/TXT (parsed locally)
-
----
-
-## Usage
-1. Open a job listing in a tab
-2. Click the AI Presume icon
-3. Click “Generate Resume”
-	 - The extension scrapes the job description from the active tab
-	 - Groq tailors your resume to fit one A4 page
-4. Review the preview in the popup
-5. Click “Export PDF” to download a selectable, clickable PDF
-
-Tips
-- Keep the job listing tab active/visible when generating for best extraction
-- Edit your profile/previous resume in Options for better results
-
----
-
-## Project Structure (Quick)
-- `src/popup` — UI for preview and export
-- `src/options` — Settings, profile, and API key storage
-- `src/background.js` — Service worker; Groq calls, prompts, validation, retries
-- `src/utils/pdf.js` — HTML → pdfmake docDefinition, export logic
-- `public/manifest.json` — Chrome MV3 manifest
-
-Build scripts
-- `scripts/generate-icons.cjs` — Generates icons automatically
-- `scripts/copy-extension-files.cjs` — Prepares MV3 assets into `dist/`
-
----
-
-## Troubleshooting
-- “No valid API key found”
-	- Add a Groq key in Options and try again
-- 401 Unauthorized
-	- Invalid/expired key; create a new key in the Groq Console
-- 429 Too Many Requests / 5xx from Groq
-	- Built‑in retries/backoff will attempt recovery; try again after a short pause
-- Service worker didn’t update
-	- Go to the extensions page and click the “Reload” button on AI Presume
-- PDF overflows to a second page
-	- The extension auto‑compresses content, but if it still happens, reduce “Previous Resume” content or profile length
-
-Logs
-- Open `chrome://extensions`, enable “Developer mode”, click “service worker” under AI Presume to view background logs
-
----
-
-## Privacy
-- Your Groq API key and inputs are stored locally via `chrome.storage.local`
-- AI calls go directly from your browser to Groq’s API
-- No analytics or third‑party servers are used by this extension
-
----
-
-## FAQ
-Q: Can I change the model?
-- Not via UI. The extension targets `llama3-70b-8192` in `src/background.js`.
-
-Q: Can I use OpenAI/Gemini instead?
-- The current build is Groq‑only.
-
-Q: Does this change my template structure?
-- No. It preserves tags/classes and rewrites only text content.
-
-Q: Is the PDF selectable with clickable links?
-- Yes. The export uses pdfmake with live text and link annotations.
-
----
-
-## Scripts
-- `npm run build` — Generate icons, build the extension, and prepare `dist/`
-- `npm run dev` — Vite dev server for popup/options pages (for UI iteration)
-- `npm run lint` — Lint the project
-
----
-
-## License
-MIT
-
+`npm test` exercises the Groq request, strict response validation, error handling and safe local preview rendering with synthetic data. No real Groq key is needed. Consult [Groq model availability](https://console.groq.com/docs/models) and [structured outputs](https://console.groq.com/docs/structured-outputs).

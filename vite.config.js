@@ -13,7 +13,7 @@ export default defineConfig({
         options: resolve(__dirname, 'public/options.html'),
       },
       output: {
-        entryFileNames: (chunk) => {
+        entryFileNames: () => {
           // Keep stable names for background and content when we add them as assets
           return `assets/[name].js`;
         },

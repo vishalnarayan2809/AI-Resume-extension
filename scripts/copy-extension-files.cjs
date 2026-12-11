@@ -1,4 +1,4 @@
-// Copy background.js, content.js, manifest.json, raw_template.html and pdf.worker from node_modules to dist root
+// Copy background modules, manifest, template, and bundled PDF worker to dist root
 const fs = require('fs');
 const path = require('path');
 
@@ -26,7 +26,10 @@ copy('public/manifest.json', 'manifest.json');
 copy('public/raw_template.html', 'raw_template.html');
 
 copy('src/background.js', 'background.js');
-copy('src/content.js', 'content.js');
+copy('src/groq.js', 'groq.js');
+copy('src/resume-links.js', 'resume-links.js');
+copy('src/utils/resume-latex.js', 'utils/resume-latex.js');
+copy('src/utils/resume-filename.js', 'utils/resume-filename.js');
 
 // Copy icons directory if present
 try {
